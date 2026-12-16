@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imran–Links</title>
+<meta name="description" content="Find me everywhere online.">
+<style>
+  :root{
+    --bg1:#0b0d1c; --bg2:#1a1038; --card:rgba(255,255,255,.07); --ink:#f1f3ff; --muted:#a4abc8;
+    --line:rgba(255,255,255,.14); --accent:#7c8cff; --accent2:#ff7ad9; --dot:180,190,255;
+  }
+  [data-theme="light"]{
+    --bg1:#eef1ff; --bg2:#fbeaf6; --card:rgba(255,255,255,.65); --ink:#1b1f3a; --muted:#5d6486;
+    --line:rgba(40,50,120,.16); --accent:#3f55e8; --accent2:#d63fa8; --dot:60,75,200;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{min-height:100%}
+  body{
+    background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed; color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+    display:flex; justify-content:center; padding:56px 18px 40px; overflow-x:hidden;
+  }
+  #bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+  main{position:relative;z-index:1;width:100%;max-width:480px;text-align:center;
+       perspective:1000px}
+  .tilt-root{transform-style:preserve-3d;transition:transform .2s ease-out}
+
+  .theme{position:fixed;top:14px;right:14px;z-index:5;width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    backdrop-filter:blur(10px);font-size:18px}
+  .theme:focus-visible,.share:focus-visible,.coin:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+  /* 3D flip coin avatar */
+  .coin{width:112px;height:112px;margin:0 auto 18px;position:relative;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1);
+    border:0;background:none;animation:float 5s ease-in-out infinite}
+  .coin.flipped{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+    backface-visibility:hidden;font-size:44px;font-weight:700;color:#fff;overflow:hidden;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    box-shadow:0 14px 40px rgba(124,140,255,.45), inset 0 0 0 4px rgba(255,255,255,.25)}
+  .face img{width:100%;height:100%;object-fit:cover}
+  .back{transform:rotateY(180deg);font-size:15px;padding:10px;line-height:1.3}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+
+  h1{font-size:1.7rem;letter-spacing:-.02em;text-shadow:0 6px 24px rgba(124,140,255,.35)}
+  .role{height:1.5em;color:var(--accent);font-weight:600;margin-top:4px}
+  .role::after{content:"|";margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .bio{color:var(--muted);margin:10px auto 22px;line-height:1.55;font-size:.96rem;max-width:380px}
+  .share{position:fixed;top:14px;right:64px;z-index:5;width:42px;height:42px;border-radius:50%;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;
+    backdrop-filter:blur(10px);display:grid;place-items:center;padding:0}
+
+  .links{display:flex;flex-direction:column;gap:14px;list-style:none;padding:0}
+  .links li{perspective:700px}
+  .links a{
+    position:relative;display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 18px;    background:var(--card);color:var(--ink);text-decoration:none;backdrop-filter:blur(12px);
+    border:1px solid var(--line);border-radius:16px;font-weight:600;overflow:hidden;
+    transform-style:preserve-3d;
+    transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+    transition:transform .15s ease-out, box-shadow .2s, border-color .2s;
+    box-shadow:0 10px 30px rgba(0,0,0,.18);
+  }
+  .links a.hot,.links a:focus-visible{border-color:var(--accent);box-shadow:0 22px 50px rgba(124,140,255,.35);outline:none}
+  .links a::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .2s;
+    background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.28),transparent 60%)}
+  .links a.hot::after{opacity:1}
+  .link-core{display:flex;align-items:center;justify-content:center;gap:14px;pointer-events:none;
+    transform:translateZ(30px);transition:transform .25s ease}
+  .link-core svg{width:24px;height:24px;flex:none;fill:currentColor;color:var(--accent)}
+  .link-core .label{flex:none;text-align:center}  .links .handle{display:none}
+  .links a.hot .link-core,.links a:focus-visible .link-core{transform:translateZ(30px) scale(1.12)}
+    .links .copy{position:absolute;right:12px;top:50%;translate:0 -50%;transform:translateZ(26px);border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:8px;padding:4px 8px;font-size:.75rem;cursor:pointer}
+
+  footer{margin-top:34px;color:var(--muted);font-size:.8rem}
+  .toast{position:fixed;bottom:24px;left:50%;translate:-50% 20px;opacity:0;background:var(--ink);color:var(--bg1);
+    padding:10px 18px;border-radius:99px;font-weight:600;font-size:.9rem;transition:.3s;z-index:9;pointer-events:none}
+  .toast.show{opacity:1;translate:-50% 0}
+  @media (prefers-reduced-motion: reduce){
+    .coin{animation:none}.links a,.coin,.tilt-root{transition:none}.role::after{animation:none}
+  }
+  .share-menu{position:fixed;top:64px;right:14px;z-index:6;display:flex;flex-direction:column;min-width:170px;
+    padding:8px;border-radius:16px;border:1px solid var(--line);background:var(--card);
+    backdrop-filter:blur(14px);box-shadow:0 18px 40px rgba(0,0,0,.3)}
+  .share-menu[hidden]{display:none}
+  .share-menu a,.share-menu button{padding:10px 12px;border-radius:10px;color:var(--ink);text-decoration:none;
+    font:inherit;font-weight:600;text-align:left;background:none;border:0;cursor:pointer}
+  .share-menu a:hover,.share-menu button:hover{background:rgba(124,140,255,.18)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<button class="theme" id="theme" aria-label="Toggle light and dark theme">☀</button>
+<button class="share" id="share" aria-label="Share this page">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7a3.3 3.3 0 0 0 0-1.4l7.05-4.11A2.99 2.99 0 1 0 15 5c0 .24.04.47.09.7L8.04 9.81a3 3 0 1 0 0 4.38l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>
+</button>
+<div class="share-menu" id="shareMenu" hidden>
+  <a id="sWhatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+  <a id="sTelegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+  <a id="sX" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
+  <a id="sLinkedin" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+  <a id="sFacebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+  <a id="sEmail">Email</a>
+  <button id="sCopy" type="button">Copy link</button>
+</div>
+
+<main>
+  <div class="tilt-root" id="tiltRoot">
+    <button class="coin" id="coin" aria-label="Flip avatar">
+      <div class="face front" id="avatar"></div>
+      <div class="face back" id="coinBack"></div>
+    </button>
+    <h1 id="name"></h1>
+    <div class="role" id="role"></div>
+    <p class="bio" id="bio"></p>
+    <ul class="links" id="links"></ul>
+    <footer id="footer"></footer>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+
+const PROFILE = {
+  name: "Imran",
+  roles: ["B.Tech CSE @ NIT Silchar", "Think & build", "Always learning"],  // typing animation
+  bio: "Building projects and learning in public.",
+  avatarImage: "./profile_avatar.png",            // optional: "avatar.jpg" placed next to index.html
+  coinBack: "Hey! 👋 Thanks for stopping by",   // text shown when avatar is flipped
+  footer: "© " + new Date().getFullYear() + " Imran"
+};
+
+const USERNAMES = {
+  github:    "imran788116",
+  linkedin:  "imranlaskar788116",
+  instagram: "lmmraan",
+  x:         "",
+  leetcode:  "imran788116",
+  codeforces:"",
+  telegram:  "lmmran",
+  whatsapp:  "",                        // number with country code, e.g. 919876543210
+  email:     "mdimran_ug_24@cse.nits.ac.in",
+  website:   "nitsimran.me"                         // full URL, e.g. https://example.com
+};
+/* ===================================================== */
+
+const ICON = {
+  github:'<path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.700-.3-5.500-1.300-5.500-5.900 0-1.300.5-2.400 1.200-3.200-.1-.3-.5-1.500.1-3.200 0 0 1-.3 3.300 1.200a11.500 11.500 0 0 1 6 0c2.300-1.500 3.300-1.200 3.300-1.200.7 1.700.2 2.900.1 3.200.8.800 1.200 1.900 1.200 3.200 0 4.600-2.800 5.600-5.500 5.900.4.400.8 1.100.8 2.200v3.300c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/>',
+  linkedin:'<path d="M20.400 20.500h-3.600v-5.600c0-1.300 0-3-1.800-3s-2.100 1.400-2.100 2.900v5.700H9.400V9h3.400v1.600c.5-.9 1.600-1.800 3.400-1.800 3.600 0 4.300 2.400 4.300 5.500v6.200zM5.300 7.400a2.100 2.100 0 1 1 0-4.200 2.100 2.100 0 0 1 0 4.200zM7.100 20.500H3.600V9h3.500v11.500zM22.200 0H1.800C.8 0 0 .8 0 1.700v20.600c0 .9.8 1.700 1.800 1.700h20.400c1 0 1.800-.8 1.800-1.700V1.700C24 .8 23.200 0 22.200 0z"/>',
+  instagram:'<path d="M12 2.200c3.200 0 3.600 0 4.800.1 3.300.1 4.800 1.700 4.900 4.900.1 1.300.1 1.600.1 4.800s0 3.600-.1 4.800c-.1 3.200-1.700 4.800-4.900 4.900-1.300.1-1.600.1-4.800.1s-3.600 0-4.800-.1c-3.300-.1-4.800-1.700-4.900-4.900C2.200 15.600 2.200 15.200 2.200 12s0-3.600.1-4.800C2.400 3.900 4 2.400 7.200 2.300 8.400 2.200 8.800 2.200 12 2.200zM12 0C8.700 0 8.300 0 7.100.1 2.700.3.300 2.700.1 7.100 0 8.300 0 8.700 0 12s0 3.700.1 4.900c.2 4.400 2.600 6.800 7 7C8.300 24 8.700 24 12 24s3.700 0 4.900-.1c4.400-.2 6.800-2.600 7-7 .1-1.200.1-1.600.1-4.900s0-3.700-.1-4.900c-.2-4.400-2.600-6.800-7-7C15.700 0 15.300 0 12 0zm0 5.800a6.200 6.200 0 1 0 0 12.400 6.200 6.200 0 0 0 0-12.400zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.400-11.800a1.400 1.400 0 1 0 0 2.900 1.400 1.400 0 0 0 0-2.900z"/>',
+  x:'<path d="M18.200 2.300h3.300l-7.200 8.300 8.500 11.200h-6.700l-5.200-6.800-6 6.800H1.600l7.700-8.800L1.200 2.300H8l4.700 6.200 5.500-6.200zm-1.200 17.500h1.800L7 4.200H5.100L17 19.800z"/>',
+  leetcode:'<path d="M13.500 0a1.400 1.400 0 0 0-1 .4L3.800 9.200a4.900 4.900 0 0 0 0 6.900l4.300 4.300a4.900 4.900 0 0 0 6.900 0l2.900-2.900a1.400 1.400 0 0 0-2-2l-2.900 2.900a2.100 2.100 0 0 1-2.900 0l-4.300-4.300a2.100 2.100 0 0 1 0-2.900l8.700-8.800A1.400 1.400 0 0 0 13.500 0zm3.600 11.200h-6.300a1.400 1.400 0 0 0 0 2.800h6.300a1.400 1.400 0 0 0 0-2.800z"/>',
+  codeforces:'<path d="M4.500 7.500A1.500 1.500 0 0 1 6 9v10.500A1.500 1.500 0 0 1 4.500 21h-3A1.500 1.500 0 0 1 0 19.500V9a1.500 1.500 0 0 1 1.500-1.500h3zM12 0a1.500 1.500 0 0 1 1.500 1.500v18A1.500 1.500 0 0 1 12 21H9a1.500 1.500 0 0 1-1.500-1.500v-18A1.500 1.500 0 0 1 9 0h3zm7.500 3A1.500 1.500 0 0 1 21 4.500v15a1.500 1.500 0 0 1-1.500 1.500h-3A1.500 1.500 0 0 1 15 19.500v-15A1.500 1.500 0 0 1 16.500 3h3z" transform="translate(1.500 1.500)"/>',
+  telegram:'<path d="M23.900 3.700 20.300 20.800c-.3 1.200-1 1.500-2 .9l-5.500-4-2.600 2.600c-.3.300-.5.500-1.100.5l.4-5.600L19.700 6.100c.4-.4-.1-.6-.7-.2L6.500 13.800 1.100 12.100c-1.200-.4-1.200-1.200.3-1.700L22.300 2.300c1-.4 1.900.2 1.600 1.400z"/>',
+  whatsapp:'<path d="M17.500 14.400c-.3-.1-1.800-.9-2.100-1s-.5-.1-.7.1-.8 1-1 1.200-.4.2-.6.1a8 8 0 0 1-4-3.500c-.3-.5.3-.5.9-1.600.1-.2.100-.4 0-.5l-1-2.300c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.400-.3.300-1.100 1.100-1.100 2.600s1.100 3 1.300 3.200c.2.200 2.200 3.400 5.400 4.700 2 .8 2.800.9 3.800.7.600-.1 1.800-.7 2-1.400.3-.7.3-1.300.2-1.400-.1-.1-.3-.2-.6-.3zM12 21.800a9.800 9.800 0 0 1-5-1.400l-3.600.9 1-3.500A9.800 9.800 0 1 1 12 21.800zM12 0A12 12 0 0 0 1.700 18L0 24l6.200-1.600A12 12 0 1 0 12 0z"/>',
+  email:'<path d="M2 4h20a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm10 8.500L2.500 6v.2L12 13l9.500-6.800V6L12 12.500z"/>',
+  website:'<path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm8.700 11h-3.500a17 17 0 0 0-1.700-7 9.100 9.100 0 0 1 5.200 7zM12 2.100c1 1.200 2.100 3.800 2.400 8.900H9.600C9.900 5.900 11 3.300 12 2.100zM8.500 4a17 17 0 0 0-1.700 7H3.300A9.100 9.100 0 0 1 8.500 4zM3.300 13h3.500a17 17 0 0 0 1.700 7 9.100 9.100 0 0 1-5.200-7zm8.700 8.900c-1-1.200-2.100-3.800-2.400-8.900h4.800c-.3 5.100-1.400 7.700-2.400 8.900zm3.500-1.900a17 17 0 0 0 1.700-7h3.500a9.100 9.100 0 0 1-5.200 7z"/>'
+};
+
+const SITES = {
+  github:     {label:"GitHub",     url:u=>`https://github.com/${u}`,           show:u=>"@"+u},
+  linkedin:   {label:"LinkedIn",   url:u=>`https://www.linkedin.com/in/${u}`,  show:u=>u},
+  instagram:  {label:"Instagram",  url:u=>`https://instagram.com/${u}`,        show:u=>u},
+  x:          {label:"X (Twitter)",url:u=>`https://x.com/${u}`,                show:u=>"@"+u},
+  leetcode:   {label:"LeetCode",   url:u=>`https://leetcode.com/u/${u}`,       show:u=>u},
+  codeforces: {label:"Codeforces", url:u=>`https://codeforces.com/profile/${u}`,show:u=>u},
+  telegram:   {label:"Telegram",   url:u=>`https://t.me/${u}`,                 show:u=>"@"+u},
+  whatsapp:   {label:"WhatsApp",   url:u=>`https://wa.me/${u}`,                show:u=>"+"+u},
+  email:      {label:"Email",      url:u=>`mailto:${u}`,                       show:u=>u},
+  website:    {label:"Website",    url:u=>u,                                   show:u=>u.replace(/^https?:\/\//,"")}
+};
+
+
+
+// ---------- render ----------
+const $ = id => document.getElementById(id);
+document.title = PROFILE.name + " – Links";
+$("name").textContent = PROFILE.name;
+$("bio").textContent = PROFILE.bio;
+$("footer").textContent = PROFILE.footer;
+$("coinBack").textContent = PROFILE.coinBack;
+if (PROFILE.avatarImage) {
+  const img = document.createElement("img");
+  img.src = PROFILE.avatarImage; img.alt = PROFILE.name; $("avatar").appendChild(img);
+} else { $("avatar").textContent = PROFILE.name.trim().charAt(0).toUpperCase(); }
+
+const toast = msg => { const t=$("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); };
+const copy = async txt => { try{ await navigator.clipboard.writeText(txt); toast("Copied!"); }catch(e){ toast("Copy failed"); } };
+
+const list = $("links");
+const items = [];
+Object.keys(SITES).forEach(key => {
+  const user = (USERNAMES[key] || "").trim();
+  if (!user) return;
+  const s = SITES[key];
+  const li = document.createElement("li");
+  const a = document.createElement("a");
+  a.href = s.url(user);
+  if (key !== "email") { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+  a.innerHTML = `<span class="link-core"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[key]}</svg><span class="label">${s.label}</span></span><span class="handle"></span>`;
+  a.querySelector(".handle").textContent = s.show(user);
+  if (key === "email") {
+    const b = document.createElement("button");
+    b.className = "copy"; b.type = "button"; b.textContent = "Copy";
+    b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); copy(user); });
+    a.appendChild(b);
+  }
+  items.push({li, a});
+  li.addEventListener("click", e => { if (!a.contains(e.target)) a.click(); });
+  li.appendChild(a); list.appendChild(li);
+});
+
+// hover / 3D tilt / glare: one tracker checks the cursor against each card's flat (untilted) box,
+// so it works from every direction and also after scrolling
+let ptr = null;
+const resetCard = a => { a.classList.remove("hot"); a.style.setProperty("--rx","0deg"); a.style.setProperty("--ry","0deg"); };
+function updateHover(){
+  items.forEach(({li, a}) => {
+    const r = li.getBoundingClientRect();
+    const inside = ptr && ptr.x>=r.left && ptr.x<=r.right && ptr.y>=r.top && ptr.y<=r.bottom;
+    if (inside) {
+      const x = (ptr.x-r.left)/r.width, y = (ptr.y-r.top)/r.height;
+      a.classList.add("hot");
+      a.style.setProperty("--ry", ((x-.5)*16).toFixed(1)+"deg");
+      a.style.setProperty("--rx", ((.5-y)*16).toFixed(1)+"deg");
+      a.style.setProperty("--mx", (x*100)+"%"); a.style.setProperty("--my", (y*100)+"%");
+    } else if (a.classList.contains("hot")) resetCard(a);
+  });
+}
+["pointermove","pointerdown"].forEach(ev => addEventListener(ev, e => { ptr = {x:e.clientX, y:e.clientY}; updateHover(); }, {passive:true}));
+["pointerup","pointercancel"].forEach(ev => addEventListener(ev, e => { if (e.pointerType !== "mouse") { ptr = null; updateHover(); } }));
+document.documentElement.addEventListener("pointerleave", () => { ptr = null; updateHover(); });
+addEventListener("scroll", updateHover, {passive:true});
+addEventListener("blur", () => { ptr = null; updateHover(); });
+
+// coin flip
+$("coin").addEventListener("click", () => $("coin").classList.toggle("flipped"));
+
+// share: native device share sheet when available, otherwise a menu of share targets
+const shareMenu = $("shareMenu");
+const pageUrl = () => location.href;
+const pageTitle = () => PROFILE.name + " – Links";
+function fillShareLinks(){
+  const u = encodeURIComponent(pageUrl()), t = encodeURIComponent(pageTitle());
+  $("sWhatsapp").href = `https://wa.me/?text=${t}%20${u}`;
+  $("sTelegram").href = `https://t.me/share/url?url=${u}&text=${t}`;
+  $("sX").href = `https://twitter.com/intent/tweet?url=${u}&text=${t}`;
+  $("sLinkedin").href = `https://www.linkedin.com/sharing/share-offsite/?url=${u}`;
+  $("sFacebook").href = `https://www.facebook.com/sharer/sharer.php?u=${u}`;
+  $("sEmail").href = `mailto:?subject=${t}&body=${u}`;
+}
+$("share").addEventListener("click", async e => {
+  e.stopPropagation();
+  if (navigator.share) {
+    try { await navigator.share({title: pageTitle(), url: pageUrl()}); return; }
+    catch (err) { if (err.name === "AbortError") return; }
+  }
+  fillShareLinks();
+  shareMenu.hidden = !shareMenu.hidden;
+});
+$("sCopy").addEventListener("click", () => { copy(pageUrl()); shareMenu.hidden = true; });
+document.addEventListener("click", e => { if (!shareMenu.contains(e.target)) shareMenu.hidden = true; });
+addEventListener("keydown", e => { if (e.key === "Escape") shareMenu.hidden = true; });
+
+// theme (remembers choice)
+const root = document.documentElement;
+let saved = null; try{ saved = localStorage.getItem("theme"); }catch(e){}
+const prefersLight = matchMedia("(prefers-color-scheme: light)").matches;
+const setTheme = t => { root.dataset.theme = t; $("theme").textContent = t==="dark" ? "☀" : "☾"; try{localStorage.setItem("theme",t)}catch(e){} };
+setTheme(saved || (prefersLight ? "light" : "dark"));
+$("theme").addEventListener("click", () => setTheme(root.dataset.theme==="dark" ? "light" : "dark"));
+
+// typing roles
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+(function type(){
+  const el = $("role"), roles = PROFILE.roles || [];
+  if (!roles.length) return;
+  if (reduce) { el.textContent = roles[0]; return; }
+  let i=0, j=0, del=false;
+  (function tick(){
+    const w = roles[i];
+    el.textContent = w.slice(0,j);
+    if(!del && j===w.length){ del=true; return setTimeout(tick,1400); }
+    if(del && j===0){ del=false; i=(i+1)%roles.length; }
+    j += del ? -1 : 1;
+    setTimeout(tick, del ? 35 : 70);
+  })();
+})();
+
+// whole-page parallax tilt + shared pointer for background
+const mouse = {x:0,y:0};
+const tr = $("tiltRoot");
+addEventListener("pointermove", e => {
+  mouse.x = e.clientX/innerWidth - .5; mouse.y = e.clientY/innerHeight - .5;
+  if (!reduce && matchMedia("(hover:hover)").matches)
+    tr.style.transform = `rotateY(${mouse.x*6}deg) rotateX(${-mouse.y*5}deg)`;
+});
+
+// 3D particle background (perspective projection)
+(function(){
+  const c = $("bg"), g = c.getContext("2d");
+  let W,H, pts=[], N = innerWidth<600 ? 60 : 110, ang=0;
+  const resize = () => { W=c.width=innerWidth*devicePixelRatio; H=c.height=innerHeight*devicePixelRatio; };
+  resize(); addEventListener("resize", resize);
+  for(let i=0;i<N;i++) pts.push({x:Math.random()*2-1,y:Math.random()*2-1,z:Math.random()*2-1});
+  function frame(){
+    g.clearRect(0,0,W,H);
+    if(!reduce) ang += .0025;
+    const ry = ang + mouse.x*.8, rx = mouse.y*.5;
+    const cy=Math.cos(ry), sy=Math.sin(ry), cx=Math.cos(rx), sx=Math.sin(rx);
+    const dot = getComputedStyle(root).getPropertyValue("--dot").trim();
+    const P = pts.map(p=>{
+      let x=p.x*cy-p.z*sy, z=p.x*sy+p.z*cy, y=p.y*cx-z*sx; z=p.y*sx+z*cx;
+      const f = 1.6/(2.4+z), s = Math.min(W,H)*.75;
+      return {X:W/2+x*f*s, Y:H/2+y*f*s, f};
+    });
+    for(let i=0;i<P.length;i++){
+      const a=P[i];
+      g.fillStyle=`rgba(${dot},${Math.min(1,a.f*.9)})`;
+      g.beginPath(); g.arc(a.X,a.Y,a.f*2.6*devicePixelRatio,0,7); g.fill();
+      for(let j=i+1;j<P.length;j++){
+        const b=P[j], d=Math.hypot(a.X-b.X,a.Y-b.Y), max=150*devicePixelRatio;
+        if(d<max){ g.strokeStyle=`rgba(${dot},${(1-d/max)*.25})`; g.lineWidth=devicePixelRatio;
+          g.beginPath(); g.moveTo(a.X,a.Y); g.lineTo(b.X,b.Y); g.stroke(); }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  frame();
+})();
+</script>
+</body>
+</html>
